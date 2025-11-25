@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Claims Ninja Cost-Benefit Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <!-- =========================
+    
+      Claims Ninja Cost-Benefit Calculator (Final)
+    
+      ========================= -->
+    
+    <div id="cn-elcalc" style="all: initial;">
+    
+      <style>
+        #cn-elcalc,
+        #cn-elcalc * {
+          box-sizing: border-box;
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+            Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji",
+            "Segoe UI Symbol";
+        }
+    
+        #cn-elcalc {
+          /* container clearly different from white page */
+          --bg: rgba(97, 103, 102, 0.12); /* based on #616766 */
+          --text: #0f172a;
+          --muted: #667085;
+          --primary: #1f6feb;
+          --success: #16a34a;
+          --info: #0ea5e9;
+          --destructive: #dc2626;
+          --border: #e5e7eb;
+          --card: #ffffff;
+    
+          display: block;
+          background: var(--bg);
+          color: var(--text);
+          max-width: 1100px;
+          margin: 40px auto;
+          padding: 24px;
+          border-radius: 20px;
+          border: 1px solid #d1d5db;
+          box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+        }
+    
+        .cn-wrap {
+          border-radius: 16px;
+          background: var(--card);
+          border: 1px solid var(--border);
+          overflow: hidden;
+        }
+    
+        .cn-head {
+          display: flex;
+          align-items: flex-start; /* top-aligned: titles share same baseline */
+          justify-content: space-between;
+          gap: 16px;
+          padding: 20px 24px;
+          /* stronger, full-width band using #616766 */
+          background: linear-gradient(
+            135deg,
+            rgba(97, 103, 102, 0.32),
+            rgba(97, 103, 102, 0.16)
+          );
+          border-bottom: 1px solid var(--border);
+        }
+    
+        .cn-head-left {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+    
+        .cn-head-right {
+          display: flex;
+          align-items: flex-start;
+        }
+    
+        .cn-head-right .cn-section-title-right {
+          margin: 0;
+        }
+    
+        .cn-title {
+          margin: 0;
+          font-size: 22px;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+        }
+    
+        .cn-sub {
+          margin: 0;
+          color: var(--muted);
+          font-size: 14px;
+          max-width: 430px;
+        }
+    
+        .cn-grid {
+          display: grid;
+          grid-template-columns: 1.05fr 0.95fr;
+        }
+    
+        @media (max-width: 900px) {
+          #cn-elcalc {
+            padding: 18px;
+          }
+    
+          .cn-grid {
+            grid-template-columns: 1fr;
+          }
+    
+          .cn-head {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+    
+          .cn-head-right {
+            margin-top: 8px;
+          }
+        }
+    
+        .cn-col {
+          padding: 22px 24px;
+        }
+    
+        .cn-col + .cn-col {
+          border-left: 1px solid var(--border);
+        }
+    
+        @media (max-width: 900px) {
+          .cn-col + .cn-col {
+            border-left: none;
+            border-top: 1px solid var(--border);
+          }
+        }
+    
+        /* Section labels */
+        .cn-section-title {
+          font-weight: 800;
+          font-size: 13px;
+          text-transform: uppercase;
+          letter-spacing: 0.14em;
+          color: #475569;
+          margin-bottom: 16px;
+        }
+    
+        /* Fields & sliders */
+        .cn-field {
+          margin-bottom: 22px;
+        }
+    
+        .cn-field-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 6px;
+        }
+    
+        .cn-field label {
+          font-weight: 600;
+          font-size: 14px;
+          color: #1f2937;
+        }
+    
+        .cn-input {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: #f9fafb;
+          border: 1px solid var(--border);
+          padding: 6px 10px;
+          border-radius: 999px;
+        }
+    
+        .cn-input input[type="number"] {
+          width: 110px;
+          border: none;
+          outline: none;
+          background: transparent;
+          font-size: 14px;
+          font-weight: 700;
+          text-align: right;
+          font-variant-numeric: tabular-nums;
+          color: #111827;
+        }
+    
+        .cn-input .prefix,
+        .cn-input .suffix {
+          color: #6b7280;
+          font-weight: 600;
+          font-size: 13px;
+          white-space: nowrap;
+        }
+    
+        .cn-range {
+          margin-top: 8px;
+          width: 100%;
+          appearance: none;
+          height: 8px;
+          border-radius: 999px;
+          background: linear-gradient(
+            90deg,
+            rgba(31, 111, 235, 0.25),
+            rgba(16, 185, 129, 0.25)
+          );
+          box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.5);
+          outline: none;
+        }
+    
+        .cn-range::-webkit-slider-thumb {
+          appearance: none;
+          width: 18px;
+          height: 18px;
+          border-radius: 999px;
+          background: #ffffff;
+          border: 2px solid var(--primary);
+          box-shadow: 0 2px 8px rgba(31, 111, 235, 0.4);
+          cursor: pointer;
+          margin-top: -5px; /* center on track */
+        }
+    
+        .cn-range::-moz-range-thumb {
+          width: 18px;
+          height: 18px;
+          border-radius: 999px;
+          background: #ffffff;
+          border: 2px solid var(--primary);
+          box-shadow: 0 2px 8px rgba(31, 111, 235, 0.4);
+          cursor: pointer;
+        }
+    
+        .cn-help {
+          margin-top: 4px;
+          font-size: 12px;
+          color: #6b7280;
+        }
+    
+        /* Result cards */
+        .cn-cards {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px;
+          margin-bottom: 18px;
+        }
+    
+        @media (max-width: 600px) {
+          .cn-cards {
+            grid-template-columns: 1fr;
+          }
+        }
+    
+        .cn-card {
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          padding: 14px 16px;
+          background: #ffffff;
+        }
+    
+        .cn-card h4 {
+          margin: 0 0 6px;
+          font-size: 14px;
+          font-weight: 800;
+          letter-spacing: -0.01em;
+        }
+    
+        .cn-kpi {
+          display: flex;
+          align-items: baseline;
+          gap: 10px;
+          margin-bottom: 4px;
+        }
+    
+        .cn-kpi .big {
+          font-size: 28px;
+          font-weight: 900;
+          font-variant-numeric: tabular-nums;
+        }
+    
+        .cn-kpi .sub {
+          font-size: 12px;
+          color: var(--muted);
+        }
+    
+        .cn-line {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          margin: 6px 0;
+          font-size: 13px;
+          color: #334155;
+        }
+    
+        .cn-line .muted {
+          color: var(--muted);
+        }
+    
+        .cn-divider {
+          height: 1px;
+          background: var(--border);
+          margin: 8px 0;
+        }
+    
+        .cn-money-destructive {
+          color: var(--destructive);
+          font-weight: 600;
+        }
+    
+        .cn-money-success {
+          color: var(--success);
+          font-weight: 800;
+        }
+    
+        /* Advantages block */
+        .cn-adv {
+          border-radius: 14px;
+          border: 2px solid rgba(22, 163, 74, 0.2);
+          background: rgba(22, 163, 74, 0.04);
+          padding: 14px 16px;
+        }
+    
+        .cn-adv-title {
+          font-size: 13px;
+          text-transform: uppercase;
+          letter-spacing: 0.16em;
+          color: #166534;
+          font-weight: 800;
+          margin-bottom: 6px;
+        }
+    
+        .cn-adv-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 10px;
+          margin-top: 8px;
+        }
+    
+        @media (max-width: 600px) {
+          .cn-adv-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+    
+        .cn-adv-item label {
+          display: block;
+          font-size: 11px;
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+          color: #6b7280;
+          margin-bottom: 2px;
+        }
+    
+        .cn-adv-item .big {
+          font-size: 20px;
+          font-weight: 800;
+          font-variant-numeric: tabular-nums;
+        }
+    
+        /* Assumptions (accordion) */
+        details.cn-acc {
+          margin-top: 10px;
+          border: 1px dashed var(--border);
+          border-radius: 10px;
+          padding: 8px 10px;
+          background: #fcfcfd;
+          font-size: 12px;
+          color: #475569;
+        }
+    
+        details.cn-acc > summary {
+          cursor: pointer;
+          font-weight: 700;
+          color: #0b3b99;
+          list-style: none;
+        }
+    
+        details.cn-acc > summary::-webkit-details-marker {
+          display: none;
+        }
+    
+        details.cn-acc[open] {
+          background: #f7faff;
+        }
+    
+        .cn-kv {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          gap: 6px 12px;
+          margin-top: 8px;
+        }
+    
+        .cn-kv div:first-child {
+          font-weight: 600;
+          color: #334155;
+        }
+    
+        @media (prefers-reduced-motion: reduce) {
+          .cn-range,
+          .cn-card,
+          .cn-adv {
+            transition: none !important;
+          }
+        }
+      </style>
+    
+      <div class="cn-wrap">
+        <div class="cn-head">
+          <div class="cn-head-left">
+            <h2 class="cn-title">Cost-Benefit Calculator</h2>
+            <p class="cn-sub">
+              Adjust your <strong>Carrier Estimate</strong> and <strong>Jobs/Month</strong>
+              to compare outsourced Claims Ninja vs. hiring in-house.
+            </p>
+          </div>
+          <div class="cn-head-right">
+            <div class="cn-section-title cn-section-title-right">
+              Monthly profit comparison
+            </div>
+          </div>
+        </div>
+    
+        <div class="cn-grid">
+          <!-- LEFT: Inputs -->
+          <div class="cn-col">
+            <div class="cn-section-title">Inputs</div>
+    
+            <!-- Carrier estimate -->
+            <div class="cn-field">
+              <div class="cn-field-header">
+                <label for="cn-carrier">Carrier estimate (base)</label>
+                <div class="cn-input">
+                  <span class="prefix">$</span>
+                  <input
+                    id="cn-carrier"
+                    type="number"
+                    value="4500"
+                    min="1000"
+                    max="50000"
+                    step="100"
+                  />
+                </div>
+              </div>
+              <input
+                class="cn-range"
+                id="cn-carrier-range"
+                type="range"
+                min="1000"
+                max="50000"
+                step="100"
+                value="4500"
+                aria-label="Carrier estimate slider"
+              />
+              <p class="cn-help">Typical carrier-approved base estimate per job.</p>
+            </div>
+    
+            <!-- Jobs per month -->
+            <div class="cn-field">
+              <div class="cn-field-header">
+                <label for="cn-jobs">Jobs per month</label>
+                <div class="cn-input">
+                  <input
+                    id="cn-jobs"
+                    type="number"
+                    value="12"
+                    min="1"
+                    max="100"
+                    step="1"
+                  />
+                  <span class="suffix">jobs</span>
+                </div>
+              </div>
+              <input
+                class="cn-range"
+                id="cn-jobs-range"
+                type="range"
+                min="1"
+                max="100"
+                step="1"
+                value="12"
+                aria-label="Jobs per month slider"
+              />
+              <p class="cn-help">
+                Average number of insurance jobs you run per month.
+              </p>
+            </div>
+    
+            <!-- Assumptions -->
+            <details class="cn-acc">
+              <summary>View assumptions</summary>
+              <div class="cn-kv">
+                <div>Claims Ninja uplift</div>
+                <div>+45% over carrier base</div>
+    
+                <div>Typical in-house uplift</div>
+                <div>+20% over carrier base</div>
+    
+                <div>Claims Ninja fee</div>
+                <div>5% of final settlement</div>
+    
+                <div>In-house comp</div>
+                <div>$80k salary + 20% overhead</div>
+    
+                <div>Capacity</div>
+                <div>15 jobs/manager/month</div>
+    
+                <div>Time to funds</div>
+                <div>21 days (CN) vs. 90 days (in-house)</div>
+    
+                <div>Cost of capital</div>
+                <div>12% annualized</div>
+              </div>
+            </details>
+          </div>
+    
+          <!-- RIGHT: Results -->
+          <div class="cn-col">
+            <div class="cn-cards">
+              <!-- Claims Ninja -->
+              <div class="cn-card">
+                <div
+                  style="
+                    border-bottom: 2px solid var(--primary);
+                    padding-bottom: 6px;
+                    margin-bottom: 10px;
+                  "
+                >
+                  <h4 style="color: var(--primary);">Claims Ninja (Outsourced)</h4>
+                </div>
+                <div class="cn-kpi">
+                  <div class="big" id="cn-perjob">US$0</div>
+                  <div class="sub">per job</div>
+                </div>
+                <div class="cn-line">
+                  <span class="muted">Settlement</span>
+                  <span id="cn-settlement">US$0</span>
+                </div>
+                <div class="cn-line">
+                  <span class="muted">Fee (CN)</span>
+                  <span class="cn-money-destructive" id="cn-fee">-US$0</span>
+                </div>
+                <div class="cn-line">
+                  <span class="muted">Cash drag (time to funds)</span>
+                  <span class="cn-money-destructive" id="cn-cashdrag">-US$0</span>
+                </div>
+                <div class="cn-divider"></div>
+                <div class="cn-line">
+                  <strong>Monthly profit</strong>
+                  <strong class="cn-money-success" id="cn-monthly">US$0</strong>
+                </div>
+              </div>
+    
+              <!-- In-house -->
+              <div class="cn-card">
+                <div
+                  style="
+                    border-bottom: 2px solid #94a3b8;
+                    padding-bottom: 6px;
+                    margin-bottom: 10px;
+                  "
+                >
+                  <h4 style="color: #111827;">In-House</h4>
+                </div>
+                <div class="cn-kpi">
+                  <div class="big" id="in-perjob">US$0</div>
+                  <div class="sub">per job</div>
+                </div>
+                <div class="cn-line">
+                  <span class="muted">Settlement</span>
+                  <span id="in-settlement">US$0</span>
+                </div>
+                <div class="cn-line">
+                  <span class="muted">Labor (derived)</span>
+                  <span class="cn-money-destructive" id="in-labor">-US$0</span>
+                </div>
+                <div class="cn-line">
+                  <span class="muted">Cash drag (time to funds)</span>
+                  <span class="cn-money-destructive" id="in-cashdrag">-US$0</span>
+                </div>
+                <div class="cn-divider"></div>
+                <div class="cn-line">
+                  <strong>Monthly profit</strong>
+                  <strong id="in-monthly">US$0</strong>
+                </div>
+              </div>
+            </div>
+    
+            <!-- Advantage summary -->
+            <div class="cn-adv">
+              <div class="cn-adv-title">Why Claims Ninja wins</div>
+              <div class="cn-adv-grid">
+                <div class="cn-adv-item">
+                  <label>Extra settlement / job</label>
+                  <div class="big" id="adv-uplift">US$0</div>
+                </div>
+                <div class="cn-adv-item">
+                  <label>Faster cash (per job)</label>
+                  <div class="big" id="adv-speed">US$0</div>
+                </div>
+                <div class="cn-adv-item">
+                  <label>Monthly profit advantage</label>
+                  <div class="big" id="adv-total">US$0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+      <script>
+        (function () {
+          const $ = (id) => document.getElementById(id);
+    
+          const inpCarrier = $("cn-carrier");
+          const inpCarrierRange = $("cn-carrier-range");
+          const inpJobs = $("cn-jobs");
+          const inpJobsRange = $("cn-jobs-range");
+    
+          const out = {
+            cnPerJob: $("cn-perjob"),
+            cnSettlement: $("cn-settlement"),
+            cnFee: $("cn-fee"),
+            cnCashDrag: $("cn-cashdrag"),
+            cnMonthly: $("cn-monthly"),
+            inPerJob: $("in-perjob"),
+            inSettlement: $("in-settlement"),
+            inLabor: $("in-labor"),
+            inCashDrag: $("in-cashdrag"),
+            inMonthly: $("in-monthly"),
+            advUplift: $("adv-uplift"),
+            advSpeed: $("adv-speed"),
+            advTotal: $("adv-total"),
+          };
+    
+          // ===== Assumptions / constants =====
+          const UPLIFT_CN = 0.45; // 45%
+          const UPLIFT_IN = 0.2; // 20%
+          const CN_FEE = 0.05; // 5% of final settlement
+          const SALARY = 80000; // $80k
+          const OH = 0.2; // 20% overhead
+          const CAP = 15; // jobs/manager/month
+          const DAYS_CN = 21; // days
+          const DAYS_IN = 90; // days
+          const APR = 0.12; // 12% annual cost of capital
+    
+          const fmt = (n) =>
+            "US$" +
+            (n || 0).toLocaleString("en-US", {
+              maximumFractionDigits: 0,
+            });
+    
+          function cashDrag(amount, days, apr) {
+            const dailyRate = apr / 365;
+            return amount * dailyRate * days;
+          }
+    
+          function calc() {
+            const base = Math.max(0, Number(inpCarrier.value) || 0);
+            const jobs = Math.max(0, Number(inpJobs.value) || 0);
+    
+            // Derived labor cost (salary + overhead spread over capacity/month)
+            const salaryAllIn = SALARY * (1 + OH);
+            const laborPerJob = salaryAllIn / (CAP * 12);
+    
+            // Claims Ninja
+            const cnSettle = base * (1 + UPLIFT_CN);
+            const cnFee = cnSettle * CN_FEE;
+            const cnCash = cashDrag(cnSettle, DAYS_CN, APR);
+            const cnPerJob = cnSettle - cnFee - cnCash;
+            const cnMonthly = cnPerJob * jobs;
+    
+            // In-house
+            const inSettle = base * (1 + UPLIFT_IN);
+            const inCash = cashDrag(inSettle, DAYS_IN, APR);
+            const inPerJob = inSettle - laborPerJob - inCash;
+            const inMonthly = inPerJob * jobs;
+    
+            // Advantages
+            const advUplift = cnSettle - inSettle;
+            const advSpeed = inCash - cnCash;
+            const advTotal = cnMonthly - inMonthly;
+    
+            // Outputs
+            out.cnPerJob.textContent = fmt(cnPerJob);
+            out.cnSettlement.textContent = fmt(cnSettle);
+            out.cnFee.textContent = "-" + fmt(cnFee);
+            out.cnCashDrag.textContent = "-" + fmt(cnCash);
+            out.cnMonthly.textContent = fmt(cnMonthly);
+    
+            out.inPerJob.textContent = fmt(inPerJob);
+            out.inSettlement.textContent = fmt(inSettle);
+            out.inLabor.textContent = "-" + fmt(laborPerJob);
+            out.inCashDrag.textContent = "-" + fmt(inCash);
+            out.inMonthly.textContent = fmt(inMonthly);
+    
+            out.advUplift.textContent = fmt(advUplift);
+            out.advSpeed.textContent = fmt(advSpeed);
+            out.advTotal.textContent = fmt(advTotal);
+          }
+    
+          function syncPair(numberInput, rangeInput) {
+            const min = Number(rangeInput.min);
+            const max = Number(rangeInput.max);
+    
+            numberInput.addEventListener("input", () => {
+              let v = Number(numberInput.value) || 0;
+              if (v < min) v = min;
+              if (v > max) v = max;
+              numberInput.value = v;
+              rangeInput.value = v;
+              calc();
+            });
+    
+            rangeInput.addEventListener("input", () => {
+              numberInput.value = rangeInput.value;
+              calc();
+            });
+          }
+    
+          syncPair(inpCarrier, inpCarrierRange);
+          syncPair(inpJobs, inpJobsRange);
+    
+          calc();
+        })();
+      </script>
+    </div>
+  </body>
+</html>
